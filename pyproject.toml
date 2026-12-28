@@ -1,4 +1,4 @@
-﻿[build-system]
+[build-system]
 requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
@@ -24,9 +24,6 @@ dev = [
     "pytest>=8.0.0",
     "ruff>=0.6.0",
 ]
-
-[project.scripts]
-jif = "jif.ui.overlay_win:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
