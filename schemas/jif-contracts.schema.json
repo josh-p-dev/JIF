@@ -1,0 +1,663 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Jif and SmartScript context contracts, draft 1",
+  "description": "Validate a single boundary object, or select a named definition for one stage. Bounds are tunable draft limits. Validate joins, access and temporal constraints separately in code.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/JifTurn"
+    },
+    {
+      "$ref": "#/$defs/ContextNeed"
+    },
+    {
+      "$ref": "#/$defs/ContextSlice"
+    },
+    {
+      "$ref": "#/$defs/SearchPlan"
+    }
+  ],
+  "$defs": {
+    "JifTurn": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "jif.turn.v1"
+        },
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "base_revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "anchor_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 96
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pins": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "clip_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 96
+              },
+              "facet": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              }
+            },
+            "required": [
+              "clip_id",
+              "facet"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 12,
+          "uniqueItems": true
+        },
+        "reply_draft": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "post_excerpt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "locale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "must": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320
+          },
+          "minItems": 0,
+          "maxItems": 20
+        },
+        "prefer": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320
+          },
+          "minItems": 0,
+          "maxItems": 20
+        },
+        "avoid": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320
+          },
+          "minItems": 0,
+          "maxItems": 20
+        },
+        "clear": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "minItems": 0,
+          "maxItems": 20,
+          "uniqueItems": true
+        },
+        "personalization": {
+          "type": "string",
+          "enum": [
+            "off",
+            "optional",
+            "required"
+          ]
+        },
+        "privacy": {
+          "type": "string",
+          "enum": [
+            "offline",
+            "local_models",
+            "cloud_allowed"
+          ]
+        },
+        "source_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "minItems": 0,
+          "maxItems": 20,
+          "uniqueItems": true
+        },
+        "max_results": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 40
+        }
+      },
+      "required": [
+        "kind",
+        "session_id",
+        "base_revision",
+        "text",
+        "privacy",
+        "personalization"
+      ],
+      "additionalProperties": false,
+      "description": "App input. The host supplies authenticated grants, limits, source access and revision state out of band. User fields may only narrow those permissions."
+    },
+    "ContextNeed": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "context.need.v1"
+        },
+        "slot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "required",
+            "optional",
+            "forbidden"
+          ]
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "decision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 420
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true
+        },
+        "may_influence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "minItems": 1,
+          "maxItems": 12,
+          "uniqueItems": true
+        },
+        "processing": {
+          "type": "string",
+          "enum": [
+            "local_only",
+            "approved_destinations"
+          ]
+        },
+        "budget": {
+          "type": "object",
+          "properties": {
+            "max_nodes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_depth": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max_model_calls": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max_tokens": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "deadline_ms": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "max_nodes",
+            "max_depth",
+            "max_model_calls",
+            "max_tokens",
+            "deadline_ms"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "kind",
+        "slot",
+        "mode",
+        "purpose",
+        "decision",
+        "scopes",
+        "fields",
+        "may_influence",
+        "processing",
+        "budget"
+      ],
+      "additionalProperties": false,
+      "description": "A SmartScript declaration. It requests context and never grants access. App policy can narrow every scope and budget."
+    },
+    "ContextSlice": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "context.slice.v1"
+        },
+        "slot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ready",
+            "partial",
+            "empty",
+            "denied",
+            "unavailable",
+            "stale"
+          ]
+        },
+        "signals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "value": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 320
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  }
+                ]
+              },
+              "basis": {
+                "type": "string",
+                "enum": [
+                  "declared",
+                  "observed",
+                  "inferred"
+                ]
+              },
+              "source_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 140
+              },
+              "as_of": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 50,
+                "format": "date-time"
+              },
+              "qualifier": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 180
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "field",
+              "value",
+              "basis",
+              "source_ref",
+              "as_of",
+              "qualifier"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 40
+        },
+        "may_influence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "minItems": 0,
+          "maxItems": 12,
+          "uniqueItems": true
+        },
+        "processing": {
+          "type": "string",
+          "enum": [
+            "local_only",
+            "approved_destinations"
+          ]
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "stop_reason": {
+          "type": "string",
+          "enum": [
+            "sufficient",
+            "exhausted",
+            "budget",
+            "policy",
+            "unavailable",
+            "stale"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "slot",
+        "status",
+        "signals",
+        "may_influence",
+        "processing",
+        "revision",
+        "stop_reason"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "empty",
+                  "denied",
+                  "unavailable",
+                  "stale"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "signals": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ready"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "signals": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ],
+      "description": "Local result, bound to the active grant outside JSON. A source_ref is a local opaque reference. Recheck expiry and policy before every use."
+    },
+    "SearchPlan": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "jif.plan.v1"
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "preserve": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "minItems": 0,
+          "maxItems": 12,
+          "uniqueItems": true
+        },
+        "edits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "facet": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "set",
+                  "increase",
+                  "decrease",
+                  "remove"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "strength": {
+                "type": "string",
+                "enum": [
+                  "must",
+                  "prefer",
+                  "avoid"
+                ]
+              }
+            },
+            "required": [
+              "facet",
+              "operation",
+              "value",
+              "strength"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 16
+        },
+        "queries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "angle": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 70
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              }
+            },
+            "required": [
+              "angle",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "rubrics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "facet": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "question": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320
+              },
+              "levels": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 180
+                },
+                "minItems": 3,
+                "maxItems": 4,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "facet",
+              "question",
+              "levels"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 6
+        },
+        "clarify": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "question": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 110
+                  },
+                  "minItems": 2,
+                  "maxItems": 4,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "question",
+                "options"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "meaning",
+        "preserve",
+        "edits",
+        "queries",
+        "rubrics",
+        "clarify"
+      ],
+      "additionalProperties": false,
+      "description": "Planner proposal only. The host validates edits against user authority, resolves anchors, attaches evidence and enforces destination policy. No model-generated provider calls or capability grants."
+    }
+  }
+}
