@@ -1,107 +1,107 @@
 {
   "schema_version": "1.0",
-  "generated_utc": "2026-12-31T09:10:59.597166+00:00",
-  "mode": "offline_synthetic",
+  "generated_utc": "2026-12-31T09:30:25.875808+00:00",
+  "mode": "live",
   "corpus_source": "synthetic",
   "corpus_size": 24,
-  "query_count": 24,
+  "query_count": 6,
   "model_calls": {
-    "jev_calls": 0,
-    "video_judge_calls": 0
+    "jev_calls": 60,
+    "video_judge_calls": 36
   },
   "arms": {
     "arm_A_personalization_off": {
       "arm": "A",
       "personalization": "off",
-      "precision_at_1": 0.4167,
-      "ndcg_at_5": 0.3311,
-      "mrr": 0.4167,
-      "p50_latency_ms": 0.514,
-      "p95_latency_ms": 0.833
+      "precision_at_1": 0.5,
+      "ndcg_at_5": 0.4565,
+      "mrr": 0.5,
+      "p50_latency_ms": 0.264,
+      "p95_latency_ms": 0.792
     },
     "arm_B_personalization_off": {
       "arm": "B",
       "personalization": "off",
-      "precision_at_1": 0.5,
-      "ndcg_at_5": 0.3873,
-      "mrr": 0.5139,
-      "p50_latency_ms": 3.398,
-      "p95_latency_ms": 9.727
+      "precision_at_1": 0.6667,
+      "ndcg_at_5": 0.6027,
+      "mrr": 0.6667,
+      "p50_latency_ms": 4.158,
+      "p95_latency_ms": 5.249
     },
     "arm_C_personalization_off": {
       "arm": "C",
       "personalization": "off",
-      "precision_at_1": 0.4167,
-      "ndcg_at_5": 0.3311,
-      "mrr": 0.4167,
-      "p50_latency_ms": 4.687,
-      "p95_latency_ms": 7.951
+      "precision_at_1": 0.6667,
+      "ndcg_at_5": 0.6027,
+      "mrr": 0.6667,
+      "p50_latency_ms": 1865.169,
+      "p95_latency_ms": 1967.889
     },
     "blind_pairwise_personalization_off": {
       "A_vs_B": {
         "A_win_rate": 0.0,
-        "B_win_rate": 0.125,
-        "tie_rate": 0.875,
-        "comparisons": 24
+        "B_win_rate": 0.1667,
+        "tie_rate": 0.8333,
+        "comparisons": 6
       },
       "A_vs_C": {
         "A_win_rate": 0.0,
-        "C_win_rate": 0.0,
-        "tie_rate": 1.0,
-        "comparisons": 24
+        "C_win_rate": 0.1667,
+        "tie_rate": 0.8333,
+        "comparisons": 6
       },
       "B_vs_C": {
-        "B_win_rate": 0.125,
+        "B_win_rate": 0.0,
         "C_win_rate": 0.0,
-        "tie_rate": 0.875,
-        "comparisons": 24
+        "tie_rate": 1.0,
+        "comparisons": 6
       }
     },
     "arm_A_personalization_on": {
       "arm": "A",
       "personalization": "on",
-      "precision_at_1": 0.4167,
-      "ndcg_at_5": 0.3311,
-      "mrr": 0.4167,
-      "p50_latency_ms": 0.538,
-      "p95_latency_ms": 1.529
+      "precision_at_1": 0.5,
+      "ndcg_at_5": 0.4565,
+      "mrr": 0.5,
+      "p50_latency_ms": 0.254,
+      "p95_latency_ms": 0.65
     },
     "arm_B_personalization_on": {
       "arm": "B",
       "personalization": "on",
-      "precision_at_1": 0.5,
-      "ndcg_at_5": 0.3873,
-      "mrr": 0.5139,
-      "p50_latency_ms": 2.426,
-      "p95_latency_ms": 7.071
+      "precision_at_1": 0.6667,
+      "ndcg_at_5": 0.6027,
+      "mrr": 0.6667,
+      "p50_latency_ms": 2.275,
+      "p95_latency_ms": 3.211
     },
     "arm_C_personalization_on": {
       "arm": "C",
       "personalization": "on",
-      "precision_at_1": 0.4167,
-      "ndcg_at_5": 0.3311,
-      "mrr": 0.4167,
-      "p50_latency_ms": 4.354,
-      "p95_latency_ms": 6.086
+      "precision_at_1": 0.6667,
+      "ndcg_at_5": 0.597,
+      "mrr": 0.6667,
+      "p50_latency_ms": 1806.211,
+      "p95_latency_ms": 1935.231
     },
     "blind_pairwise_personalization_on": {
       "A_vs_B": {
         "A_win_rate": 0.0,
-        "B_win_rate": 0.125,
-        "tie_rate": 0.875,
-        "comparisons": 24
+        "B_win_rate": 0.1667,
+        "tie_rate": 0.8333,
+        "comparisons": 6
       },
       "A_vs_C": {
-        "A_win_rate": 0.0,
-        "C_win_rate": 0.0,
-        "tie_rate": 1.0,
-        "comparisons": 24
+        "A_win_rate": 0.1667,
+        "C_win_rate": 0.1667,
+        "tie_rate": 0.6667,
+        "comparisons": 6
       },
       "B_vs_C": {
-        "B_win_rate": 0.125,
+        "B_win_rate": 0.1667,
         "C_win_rate": 0.0,
-        "tie_rate": 0.875,
-        "comparisons": 24
+        "tie_rate": 0.8333,
+        "comparisons": 6
       }
     }
   }

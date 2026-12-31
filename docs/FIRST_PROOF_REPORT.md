@@ -1,23 +1,21 @@
 # JIF First Proof Benchmark Report
 
-- **Mode:** `offline_synthetic`
+- **Mode:** `live`
 - **Corpus Source:** `synthetic` (24 clips)
-- **Queries Evaluated:** 24
-- **Generated (UTC):** 2026-12-31T09:10:59.597166+00:00
-- **Model Calls:** `jev_calls=0`, `video_judge_calls=0`
-
-> **Blocker Note (Honesty Ladder):** Live `--wikimedia-live` execution was attempted first and failed with HTTP `429 Too many requests (f061ab2)` from `upload.wikimedia.org` while downloading `Animated_asd_laugh_icon_4.gif`. This report records the honest `--synthetic --offline` fallback run (`mode: offline_synthetic`, zero live model or judge calls fabricated).
+- **Queries Evaluated:** 6
+- **Generated (UTC):** 2026-12-31T09:30:25.875808+00:00
+- **Model Calls:** `jev_calls=60`, `video_judge_calls=36`
 
 ## Arm Comparison (Precision@1, NDCG@5, MRR, Latency)
 
 | Arm | Personalization | P@1 | NDCG@5 | MRR | p50 (ms) | p95 (ms) |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| Arm A | off | 0.4167 | 0.3311 | 0.4167 | 0.51 | 0.83 |
-| Arm B | off | 0.5000 | 0.3873 | 0.5139 | 3.40 | 9.73 |
-| Arm C | off | 0.4167 | 0.3311 | 0.4167 | 4.69 | 7.95 |
-| Arm A | on | 0.4167 | 0.3311 | 0.4167 | 0.54 | 1.53 |
-| Arm B | on | 0.5000 | 0.3873 | 0.5139 | 2.43 | 7.07 |
-| Arm C | on | 0.4167 | 0.3311 | 0.4167 | 4.35 | 6.09 |
+| Arm A | off | 0.5000 | 0.4565 | 0.5000 | 0.26 | 0.79 |
+| Arm B | off | 0.6667 | 0.6027 | 0.6667 | 4.16 | 5.25 |
+| Arm C | off | 0.6667 | 0.6027 | 0.6667 | 1865.17 | 1967.89 |
+| Arm A | on | 0.5000 | 0.4565 | 0.5000 | 0.25 | 0.65 |
+| Arm B | on | 0.6667 | 0.6027 | 0.6667 | 2.27 | 3.21 |
+| Arm C | on | 0.6667 | 0.5970 | 0.6667 | 1806.21 | 1935.23 |
 
 ## Blind Pairwise Win Rates
 
@@ -25,14 +23,14 @@
 
 | Matchup | Left Win | Right Win | Tie | N |
 | :--- | ---: | ---: | ---: | ---: |
-| A vs B | 0.0000 | 0.1250 | 0.8750 | 24 |
-| A vs C | 0.0000 | 0.0000 | 1.0000 | 24 |
-| B vs C | 0.1250 | 0.0000 | 0.8750 | 24 |
+| A vs B | 0.0000 | 0.1667 | 0.8333 | 6 |
+| A vs C | 0.0000 | 0.1667 | 0.8333 | 6 |
+| B vs C | 0.0000 | 0.0000 | 1.0000 | 6 |
 
 ### Personalization: `on`
 
 | Matchup | Left Win | Right Win | Tie | N |
 | :--- | ---: | ---: | ---: | ---: |
-| A vs B | 0.0000 | 0.1250 | 0.8750 | 24 |
-| A vs C | 0.0000 | 0.0000 | 1.0000 | 24 |
-| B vs C | 0.1250 | 0.0000 | 0.8750 | 24 |
+| A vs B | 0.0000 | 0.1667 | 0.8333 | 6 |
+| A vs C | 0.1667 | 0.1667 | 0.6667 | 6 |
+| B vs C | 0.1667 | 0.0000 | 0.8333 | 6 |
