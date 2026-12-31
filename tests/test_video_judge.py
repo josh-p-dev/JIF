@@ -13,9 +13,12 @@ from jif.stores.base import ReactionClip, StorePermissionError, StorePermissions
 from jif.stores.giphy_native import GiphyNativeStore
 from jif.vision.video_judge import (
     TemporalJudgment,
+    antigravity_video_backend,
     default_openrouter_video_backend,
+    detect_available_video_backends,
     judge_clip_temporal,
     needs_temporal_judge,
+    resolve_default_video_backend,
 )
 
 
@@ -120,6 +123,7 @@ def test_offline_fallback_uses_no_socket(monkeypatch: pytest.MonkeyPatch) -> Non
 
 
 def test_missing_api_key_falls_back_offline(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("JIF_VIDEO_BACKEND", "openrouter")
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     clip = _local_clip()
     result = judge_clip_temporal(clip, query="slow nod")
@@ -193,3 +197,89 @@ def test_runtime_error_falls_back_gracefully(monkeypatch: pytest.MonkeyPatch) ->
     assert result.backend_name == "openrouter-gemini-video"
     assert result.model == "google/gemini-3.8-flash"
     assert result.reason is not None and "HTTP 404" in result.reason
+
+
+def test_subscription_first_auto_resolution_order(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("JIF_VIDEO_BACKEND", raising=False)
+
+    # All available -> agy wins
+    b = resolve_default_video_backend(which_fn=lambda name: f"/usr/bin/{name}")
+    assert b.name == "antigravity-subscription-video"
+    assert b.kind == "process"
+
+    # codex + gemini -> codex wins
+    b = resolve_default_video_backend(
+        which_fn=lambda name: f"/usr/bin/{name}" if name in ("codex", "gemini") else None
+    )
+    assert b.name == "codex-subscription-video"
+    assert b.kind == "process"
+
+    # only gemini -> gemini_cli wins
+    b = resolve_default_video_backend(
+        which_fn=lambda name: "/usr/bin/gemini" if name == "gemini" else None
+    )
+    assert b.name == "gemini-cli-subscription-video"
+    assert b.kind == "process"
+
+    # none -> falls back to openrouter HTTP
+    b = resolve_default_video_backend(which_fn=lambda _name: None)
+    assert b.name == "openrouter-gemini-video"
+    assert b.kind == "http"
+
+
+def test_jif_video_backend_env_overrides(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("JIF_VIDEO_BACKEND", "openrouter")
+    assert (
+        resolve_default_video_backend(which_fn=lambda name: f"/usr/bin/{name}").name
+        == "openrouter-gemini-video"
+    )
+
+    monkeypatch.setenv("JIF_VIDEO_BACKEND", "codex")
+    assert (
+        resolve_default_video_backend(which_fn=lambda _name: None).name
+        == "codex-subscription-video"
+    )
+
+    monkeypatch.setenv("JIF_VIDEO_BACKEND", "agy")
+    assert (
+        resolve_default_video_backend(which_fn=lambda _name: None).name
+        == "antigravity-subscription-video"
+    )
+
+    detected = detect_available_video_backends(
+        which_fn=lambda name: "/bin/agy" if name == "agy" else None
+    )
+    assert any(item["id"] == "agy" and item["available"] is True for item in detected)
+    assert any(item["id"] == "codex" and item["available"] is False for item in detected)
+
+
+def test_process_backend_runs_without_openrouter_key(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import subprocess
+
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    seen_argv: list[list[str]] = []
+
+    def _runner(argv, timeout_s=None):
+        seen_argv.append(list(argv))
+        return subprocess.CompletedProcess(
+            argv,
+            0,
+            stdout='{"verdict": "yes", "score": 0.9, "reason": "clear slow nod"}',
+            stderr="",
+        )
+
+    backend = antigravity_video_backend(binary="/usr/bin/agy")
+    result = judge_clip_temporal(
+        _local_clip(),
+        query="slow nod",
+        backend=backend,
+        runner=_runner,
+    )
+    assert len(seen_argv) == 1
+    assert seen_argv[0][0] == "/usr/bin/agy"
+    assert result.mode == "live"
+    assert result.backend_name == "antigravity-subscription-video"
