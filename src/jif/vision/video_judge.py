@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import os
 import re
-from collections.abc import Sequence
+import shutil
+import subprocess
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -43,6 +45,78 @@ _TEMPORAL_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
 _NUMERIC_SCORE_RE = re.compile(r"(?<!\d)(?:1(?:\.0+)?|0(?:\.\d+)?)(?!\d)")
 
 
+_VIDEO_JSON_INSTRUCTION = (
+    'Evaluate reaction media at {media_ref}. '
+    'Reply strictly with JSON {"verdict":"yes"|"no","score":0.0-1.0,"reason":"..."}. '
+    "{prompt}"
+)
+
+
+def antigravity_video_backend(
+    binary: str | None = None,
+    model: str | None = None,
+) -> VideoBackendDescriptor:
+    """Return a subscription-bridged Antigravity CLI video backend descriptor."""
+    bin_path = binary or shutil.which("agy") or "agy"
+    backend = VideoBackendDescriptor(
+        kind="process",
+        name="antigravity-subscription-video",
+        model=model or os.environ.get("JIF_AGY_MODEL", "antigravity-subscription"),
+        argv=[
+            bin_path,
+            "--print",
+            "--output-format",
+            "text",
+            "--disable-slash-commands",
+            "--print-timeout",
+            "45s",
+            _VIDEO_JSON_INSTRUCTION,
+        ],
+    )
+    assert_video_capable_backend(backend)
+    return backend
+
+
+def codex_video_backend(
+    binary: str | None = None,
+    model: str | None = None,
+) -> VideoBackendDescriptor:
+    """Return a subscription-bridged Codex CLI video backend descriptor."""
+    bin_path = binary or shutil.which("codex") or "codex"
+    backend = VideoBackendDescriptor(
+        kind="process",
+        name="codex-subscription-video",
+        model=model or os.environ.get("JIF_CODEX_MODEL", "codex-subscription"),
+        argv=[
+            bin_path,
+            "exec",
+            _VIDEO_JSON_INSTRUCTION,
+        ],
+    )
+    assert_video_capable_backend(backend)
+    return backend
+
+
+def gemini_cli_video_backend(
+    binary: str | None = None,
+    model: str | None = None,
+) -> VideoBackendDescriptor:
+    """Return a subscription-bridged Gemini CLI video backend descriptor."""
+    bin_path = binary or shutil.which("gemini") or "gemini"
+    backend = VideoBackendDescriptor(
+        kind="process",
+        name="gemini-cli-subscription-video",
+        model=model or "gemini-cli-subscription",
+        argv=[
+            bin_path,
+            "-p",
+            _VIDEO_JSON_INSTRUCTION,
+        ],
+    )
+    assert_video_capable_backend(backend)
+    return backend
+
+
 def default_openrouter_video_backend() -> VideoBackendDescriptor:
     """Return the default OpenRouter Gemini video-capable backend descriptor."""
     backend = VideoBackendDescriptor(
@@ -55,6 +129,67 @@ def default_openrouter_video_backend() -> VideoBackendDescriptor:
     )
     assert_video_capable_backend(backend)
     return backend
+
+
+def detect_available_video_backends(
+    *,
+    which_fn: Callable[[str], str | None] = shutil.which,
+) -> list[dict[str, Any]]:
+    """Probe available subscription-bridged and HTTP video judge backends."""
+    candidates: list[dict[str, Any]] = []
+    for key, binary_name, name in (
+        ("agy", "agy", "antigravity-subscription-video"),
+        ("codex", "codex", "codex-subscription-video"),
+        ("gemini_cli", "gemini", "gemini-cli-subscription-video"),
+    ):
+        found = which_fn(binary_name)
+        candidates.append(
+            {
+                "id": key,
+                "name": name,
+                "kind": "process",
+                "binary": found,
+                "available": bool(found),
+            }
+        )
+    has_or_key = bool(os.environ.get("OPENROUTER_API_KEY"))
+    candidates.append(
+        {
+            "id": "openrouter",
+            "name": "openrouter-gemini-video",
+            "kind": "http",
+            "binary": None,
+            "available": has_or_key,
+        }
+    )
+    return candidates
+
+
+def resolve_default_video_backend(
+    *,
+    which_fn: Callable[[str], str | None] = shutil.which,
+) -> VideoBackendDescriptor:
+    """Resolve the default video judge backend, preferring subscription CLIs over HTTP."""
+    override = os.environ.get("JIF_VIDEO_BACKEND", "").strip().lower()
+    if override in ("agy", "antigravity"):
+        return antigravity_video_backend(binary=which_fn("agy") or "agy")
+    if override == "codex":
+        return codex_video_backend(binary=which_fn("codex") or "codex")
+    if override in ("gemini_cli", "gemini"):
+        return gemini_cli_video_backend(binary=which_fn("gemini") or "gemini")
+    if override == "openrouter":
+        return default_openrouter_video_backend()
+
+    agy_bin = which_fn("agy")
+    if agy_bin:
+        return antigravity_video_backend(binary=agy_bin)
+    codex_bin = which_fn("codex")
+    if codex_bin:
+        return codex_video_backend(binary=codex_bin)
+    gemini_bin = which_fn("gemini")
+    if gemini_bin:
+        return gemini_cli_video_backend(binary=gemini_bin)
+    return default_openrouter_video_backend()
 
 
 def needs_temporal_judge(query: str, rubrics: Sequence[VisualRubric]) -> bool:
@@ -154,12 +289,18 @@ def judge_clip_temporal(
     """Evaluate a reaction clip temporally using a video-capable judge backend."""
     _assert_ai_infer_allowed(clip, store)
 
-    resolved_backend = backend or default_openrouter_video_backend()
+    if backend is not None:
+        resolved_backend = backend
+    elif transport is not None and runner is None:
+        resolved_backend = default_openrouter_video_backend()
+    else:
+        resolved_backend = resolve_default_video_backend()
     assert_video_capable_backend(resolved_backend)
 
     api_key_env = resolved_backend.api_key_env
     missing_key = (
-        transport is None
+        resolved_backend.kind != "process"
+        and transport is None
         and runner is None
         and bool(api_key_env)
         and not os.environ.get(api_key_env)
@@ -186,7 +327,7 @@ def judge_clip_temporal(
             transport=transport,
             runner=runner,
         )
-    except RuntimeError as exc:
+    except (RuntimeError, OSError, subprocess.TimeoutExpired) as exc:
         return TemporalJudgment(
             clip_id=clip.clip_id,
             score=0.5,
@@ -197,11 +338,16 @@ def judge_clip_temporal(
             reason=str(exc),
         )
     if result.status != "ok":
+        mode = (
+            "unavailable_fallback"
+            if result.status == "INTELLIGENCE_UNAVAILABLE"
+            else result.status
+        )
         return TemporalJudgment(
             clip_id=clip.clip_id,
             score=0.5,
             verdict=result.verdict or "unavailable",
-            mode=result.status,
+            mode=mode,
             backend_name=result.backend_name,
             model=result.model,
             reason=result.reason,
@@ -219,7 +365,12 @@ def judge_clip_temporal(
 
 __all__ = [
     "TemporalJudgment",
+    "antigravity_video_backend",
+    "codex_video_backend",
     "default_openrouter_video_backend",
+    "detect_available_video_backends",
+    "gemini_cli_video_backend",
     "judge_clip_temporal",
     "needs_temporal_judge",
+    "resolve_default_video_backend",
 ]
