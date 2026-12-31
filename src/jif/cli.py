@@ -256,12 +256,17 @@ def _cmd_index(args: argparse.Namespace) -> int:
                 "(optional module jif.vision.preindex not installed)."
             )
         else:
-            indexer = preindexer_cls(store)
-            if hasattr(indexer, "index_all"):
-                indexer.index_all(offline=args.offline)
-            elif hasattr(indexer, "run"):
-                indexer.run(offline=args.offline)
-            print("Vision pre-indexing complete.")
+            vision_db = db_path.with_suffix(".vision.db")
+            indexer = preindexer_cls(vision_db)
+            try:
+                vstats = indexer.preindex_folder(
+                    folder,
+                    store=store,
+                    recursive=args.recursive,
+                )
+            finally:
+                indexer.close()
+            print(f"Vision pre-indexing complete: {vstats}")
     return 0
 
 
@@ -276,16 +281,25 @@ def _cmd_save(args: argparse.Namespace) -> int:
         )
         return 0
 
-    stash_dir = Path(args.stash_dir) if args.stash_dir else None
-    stash = stash_cls(stash_dir) if stash_dir is not None else stash_cls()
+    stash_dir = Path(args.stash_dir) if args.stash_dir else Path.home() / ".jif" / "stash"
+    stash = stash_cls(stash_dir)
     tags = [t.strip() for t in (args.tags or "").split(",") if t.strip()]
-    saved = stash.save(
-        args.path_or_url,
-        title=args.title,
-        tags=tags,
-        note=args.note,
-        offline=args.offline,
-    )
+    note = args.note or ""
+    if args.path_or_url.startswith(("http://", "https://")):
+        saved = stash.save_from_url(
+            args.path_or_url,
+            title=args.title,
+            tags=tags,
+            note=note,
+            offline=args.offline,
+        )
+    else:
+        saved = stash.save_from_file(
+            args.path_or_url,
+            title=args.title,
+            tags=tags,
+            note=note,
+        )
     print(f"Saved reaction to stash: {saved}")
     return 0
 
@@ -299,13 +313,17 @@ def _cmd_tray(args: argparse.Namespace) -> int:
         )
         return 0
 
-    daemon = tray_cls(
-        hotkey=args.hotkey,
-        audience=args.audience,
-        demo=args.demo,
-    )
-    if hasattr(daemon, "run"):
-        daemon.run()
+    tray_cfg_cls = _optional_import("jif.ui.tray_win", "TrayConfig")
+    if tray_cfg_cls is not None:
+        cfg = tray_cfg_cls(
+            hotkey=args.hotkey,
+            default_audience=args.audience or "default",
+        )
+        daemon = tray_cls(config=cfg)
+    else:
+        daemon = tray_cls()
+    if hasattr(daemon, "start"):
+        daemon.start()
     return 0
 
 
@@ -321,43 +339,52 @@ def _cmd_profile(args: argparse.Namespace) -> int:
         return 0
 
     store = taste_cls(db_path=args.db) if args.db else taste_cls()
-    action = args.action
-    if action == "list":
-        profiles = (
-            store.list_profiles()
-            if hasattr(store, "list_profiles")
-            else list(AUDIENCE_PROFILES)
-        )
-        for name in profiles:
-            print(f"- {name}")
-    elif action == "show":
-        audience = args.audience or AUDIENCE_PROFILES[0]
-        data = store.get_profile(audience) if hasattr(store, "get_profile") else {}
-        print(json.dumps({audience: data}, indent=2))
-    elif action == "reset":
-        audience = args.audience or AUDIENCE_PROFILES[0]
-        if hasattr(store, "reset_profile"):
-            store.reset_profile(audience)
-        print(f"Reset taste profile: {audience}")
+    try:
+        action = args.action
+        if action == "list":
+            profiles = (
+                store.list_profiles()
+                if hasattr(store, "list_profiles")
+                else list(AUDIENCE_PROFILES)
+            )
+            for name in profiles:
+                print(f"- {name}")
+        elif action == "show":
+            audience = args.audience or AUDIENCE_PROFILES[0]
+            data = (
+                store.summarize_profile(audience)
+                if hasattr(store, "summarize_profile")
+                else {}
+            )
+            print(json.dumps({audience: data}, indent=2))
+        elif action == "reset":
+            audience = args.audience or AUDIENCE_PROFILES[0]
+            if hasattr(store, "reset_profile"):
+                store.reset_profile(audience)
+            print(f"Reset taste profile: {audience}")
+    finally:
+        if hasattr(store, "close"):
+            store.close()
     return 0
 
 
 def _cmd_bench(args: argparse.Namespace) -> int:
-    run_first_proof = _optional_import("eval.run_first_proof", "run_first_proof")
-    if run_first_proof is None:
-        run_first_proof = _optional_import("eval.run_first_proof", "main")
-    if run_first_proof is None:
+    run_main = _optional_import("eval.run_first_proof", "main")
+    if run_main is None:
         print(
             "Benchmark harness is unavailable "
             "(optional module eval.run_first_proof not installed)."
         )
         return 0
 
-    rc = run_first_proof(
-        offline=args.offline,
-        output_dir=args.output_dir,
-        limit=args.limit,
-    )
+    argv: list[str] = []
+    if args.offline:
+        argv.append("--offline")
+    if args.limit is not None:
+        argv.extend(["--limit-queries", str(args.limit)])
+    if args.output_dir:
+        argv.extend(["--json-out", str(Path(args.output_dir) / "first_proof_latest.json")])
+    rc = run_main(argv)
     return int(rc) if isinstance(rc, int) else 0
 
 

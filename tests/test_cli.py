@@ -132,3 +132,131 @@ def test_optional_module_fallbacks(
     assert rc == 0
     out = capsys.readouterr().out
     assert "unavailable" in out.lower()
+
+
+def test_index_vision_creates_vision_db(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _make_sample_gif(tmp_path / "wave.gif")
+    db_path = tmp_path / "index.db"
+
+    rc = cli.main(["index", str(tmp_path), "--db", str(db_path), "--vision"])
+    assert rc == 0
+    assert db_path.exists()
+    assert db_path.with_suffix(".vision.db").exists()
+    out = capsys.readouterr().out
+    assert "Vision pre-indexing complete:" in out
+
+
+def test_save_local_file_integration(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    gif = _make_sample_gif(tmp_path / "clap.gif")
+    stash_dir = tmp_path / "stash"
+
+    rc = cli.main(
+        [
+            "save",
+            str(gif),
+            "--stash-dir",
+            str(stash_dir),
+            "--title",
+            "Golf Clap",
+            "--tags",
+            "clap,polite",
+        ]
+    )
+    assert rc == 0
+    out = capsys.readouterr().out
+    assert "Saved reaction to stash:" in out
+    assert (stash_dir / "clap.gif").exists()
+
+
+def test_save_url_offline_raises(tmp_path: Path) -> None:
+    stash_dir = tmp_path / "stash"
+    with pytest.raises(PermissionError):
+        cli.main(
+            [
+                "save",
+                "https://example.com/reaction.gif",
+                "--stash-dir",
+                str(stash_dir),
+                "--offline",
+            ]
+        )
+
+
+def test_tray_uses_tray_config_and_start() -> None:
+    started: list[bool] = []
+
+    class FakeDaemon:
+        def __init__(self, config: object = None) -> None:
+            self.config = config
+
+        def start(self) -> None:
+            started.append(getattr(self.config, "hotkey", None) == "Ctrl+Shift+G")
+
+    def fake_opt_import(module_name: str, attr_name: str) -> object | None:
+        if attr_name == "JifTrayDaemon":
+            return FakeDaemon
+        if attr_name == "TrayConfig":
+            from jif.ui.tray_win import TrayConfig
+
+            return TrayConfig
+        return None
+
+    with patch("jif.cli._optional_import", side_effect=fake_opt_import):
+        rc = cli.main(["tray", "--hotkey", "Ctrl+Shift+G", "--audience", "work_slack"])
+    assert rc == 0
+    assert started == [True]
+
+
+def test_profile_show_and_reset_integration(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    db_path = tmp_path / "taste.db"
+    rc_show = cli.main(
+        ["profile", "show", "--audience", "work_slack", "--db", str(db_path)]
+    )
+    assert rc_show == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert "work_slack" in payload
+
+    rc_reset = cli.main(
+        ["profile", "reset", "--audience", "work_slack", "--db", str(db_path)]
+    )
+    assert rc_reset == 0
+    assert "Reset taste profile: work_slack" in capsys.readouterr().out
+
+
+def test_bench_passes_argv_to_run_first_proof(tmp_path: Path) -> None:
+    captured: list[list[str]] = []
+
+    def fake_main(argv: list[str]) -> int:
+        captured.append(list(argv))
+        return 0
+
+    with patch("jif.cli._optional_import", return_value=fake_main):
+        rc = cli.main(
+            [
+                "bench",
+                "--offline",
+                "--limit",
+                "3",
+                "--output-dir",
+                str(tmp_path),
+            ]
+        )
+    assert rc == 0
+    assert captured == [
+        [
+            "--offline",
+            "--limit-queries",
+            "3",
+            "--json-out",
+            str(tmp_path / "first_proof_latest.json"),
+        ]
+    ]
