@@ -45,10 +45,10 @@ def test_default_openrouter_video_backend_is_video_capable() -> None:
     backend = default_openrouter_video_backend()
     assert backend.kind == "http"
     assert backend.name == "openrouter-gemini-video"
-    assert backend.model == "google/gemini-2.5-flash:floor"
+    assert backend.model == "google/gemini-3.8-flash"
     assert backend.endpoint == "https://openrouter.ai/api/v1/chat/completions"
     assert backend.api_key_env == "OPENROUTER_API_KEY"
-    assert backend.price_floor is True
+    assert backend.price_floor is False
     assert_video_capable_backend(backend)
 
 
@@ -172,3 +172,24 @@ def test_injectable_transport_numeric_score() -> None:
     assert result.score == pytest.approx(0.72)
     assert result.verdict == "0.72"
     assert result.mode == "live"
+
+
+def test_runtime_error_falls_back_gracefully(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+
+    def _failing_transport(endpoint, payload, headers, timeout_s):
+        raise RuntimeError("HTTP 404: provider unavailable")
+
+    clip = _local_clip()
+    result = judge_clip_temporal(
+        clip,
+        query="slow nod",
+        transport=_failing_transport,
+    )
+    assert result.clip_id == clip.clip_id
+    assert result.score == 0.5
+    assert result.verdict == "error_fallback"
+    assert result.mode == "error_fallback"
+    assert result.backend_name == "openrouter-gemini-video"
+    assert result.model == "google/gemini-3.8-flash"
+    assert result.reason is not None and "HTTP 404" in result.reason
