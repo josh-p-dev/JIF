@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import io
 import os
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from PIL import Image
 from smartscript_depot.multimodal.still_gate import (
     ContactStripMeta,
     StillGateResult,
@@ -19,6 +21,7 @@ from jif.contracts import VisualRubric
 from jif.stores.base import ReactionClip, StorePermissionError, assert_store_allows
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
+_MIN_STILL_DIM = 280
 
 
 def assert_clip_ai_allowed(clip: ReactionClip, store: Any = None) -> None:
@@ -155,6 +158,50 @@ def _normalize_answer_score(answer: Any, rubric: VisualRubric | None = None) -> 
     return 0.0
 
 
+def _normalize_image_for_jev(
+    image_bytes: bytes,
+    mime_type: str,
+    *,
+    max_side: int = 480,
+) -> tuple[bytes, str]:
+    """Ensure images sent to ``jev-1.16.0`` stay within token budget and min dimensions.
+
+    When ``max(w, h) > max_side`` (e.g. wide contact strips like ``1200x280``),
+    downscales proportionally to fit ``max_side``, letterbox-pads any short side
+    to at least ``_MIN_STILL_DIM`` (280 px) so ``validate_still_image`` passes,
+    and encodes as compact JPEG (quality=82).
+    """
+    try:
+        with Image.open(io.BytesIO(image_bytes)) as img:
+            w, h = img.size
+            if w <= 0 or h <= 0:
+                return image_bytes, mime_type
+            if max(w, h) <= max_side and min(w, h) >= _MIN_STILL_DIM:
+                return image_bytes, mime_type
+            rgb = img.convert("RGB")
+    except Exception:
+        return image_bytes, mime_type
+
+    scale = min(1.0, max_side / max(w, h))
+    new_w = max(1, min(max_side, round(w * scale)))
+    new_h = max(1, min(max_side, round(h * scale)))
+    if (new_w, new_h) != (w, h):
+        rgb = rgb.resize((new_w, new_h), Image.Resampling.LANCZOS)
+
+    canvas_w = max(_MIN_STILL_DIM, min(max_side, new_w))
+    canvas_h = max(_MIN_STILL_DIM, min(max_side, new_h))
+    if (canvas_w, canvas_h) != (new_w, new_h):
+        canvas = Image.new("RGB", (canvas_w, canvas_h), (0, 0, 0))
+        offset_x = (canvas_w - new_w) // 2
+        offset_y = (canvas_h - new_h) // 2
+        canvas.paste(rgb, (offset_x, offset_y))
+        rgb = canvas
+
+    buf = io.BytesIO()
+    rgb.save(buf, format="JPEG", quality=82, optimize=True)
+    return buf.getvalue(), "image/jpeg"
+
+
 def score_clip_still_gate(
     clip: ReactionClip,
     rubrics: Sequence[VisualRubric],
@@ -188,16 +235,26 @@ def score_clip_still_gate(
 
     questions = rubrics_to_still_questions(rubrics)
     context = query_text.strip() or None
-    result: StillGateResult = evaluate_still_gate(
-        image_bytes,
-        questions,
-        mime_type=mime_type,
-        contact_strip=contact_strip,
-        context=context,
-        offline=False,
-        model="jev-1.16.0",
-        transport=transport,
-    )
+    norm_bytes, norm_mime = _normalize_image_for_jev(image_bytes, mime_type)
+    try:
+        result: StillGateResult = evaluate_still_gate(
+            norm_bytes,
+            questions,
+            mime_type=norm_mime,
+            contact_strip=contact_strip,
+            context=context,
+            offline=False,
+            model="jev-1.16.0",
+            transport=transport,
+        )
+    except RuntimeError as exc:
+        return _score_metadata_only(
+            clip,
+            rubrics,
+            query_text,
+            mode="metadata_only_fallback",
+            reason=str(exc),
+        )
 
     if result.status == "INTELLIGENCE_UNAVAILABLE":
         return _score_metadata_only(
