@@ -1,0 +1,36 @@
+{
+  "schema_version": "smartscript.v2.1",
+  "id": "jif/context-descend",
+  "uri": "depot://jif/context-descend",
+  "name": "JIF Context Descend",
+  "description": "Descends approved context scopes within budget while enforcing airlock isolation for local_only and forbidden modes.",
+  "effects": [
+    "pure"
+  ],
+  "steps": [
+    {
+      "id": "descend_context",
+      "op": "resolve",
+      "effect": "pure",
+      "description": "Query the context provider when mode permits and scopes are non-empty."
+    },
+    {
+      "id": "airlock_fence",
+      "op": "fence",
+      "effect": "pure",
+      "depends_on": [
+        "descend_context"
+      ],
+      "description": "Enforce forbidden -> denied and prevent local_only/local_ranking signals from influencing outbound_query."
+    },
+    {
+      "id": "budget_check",
+      "op": "filter",
+      "effect": "pure",
+      "depends_on": [
+        "airlock_fence"
+      ],
+      "description": "Validate node count and signal bounds and emit a schema-valid context.slice.v1 payload."
+    }
+  ]
+}
