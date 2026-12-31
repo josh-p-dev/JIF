@@ -1,0 +1,36 @@
+{
+  "schema_version": "smartscript.v2.1",
+  "id": "jif/select",
+  "uri": "depot://jif/select",
+  "name": "JIF Select With Provenance",
+  "description": "Filters candidate clips to mixable stores, attaches structured Why-This provenance, and selects top-K results.",
+  "effects": [
+    "pure"
+  ],
+  "steps": [
+    {
+      "id": "filter_can_mix",
+      "op": "filter",
+      "effect": "pure",
+      "description": "Drop clips from stores where can_mix is False so blended grids respect store isolation rules."
+    },
+    {
+      "id": "attach_provenance",
+      "op": "map",
+      "effect": "pure",
+      "depends_on": [
+        "filter_can_mix"
+      ],
+      "description": "Attach structured why_this provenance (matched angles, constraints, store, rubric targets) to each clip."
+    },
+    {
+      "id": "select_top_k",
+      "op": "filter",
+      "effect": "pure",
+      "depends_on": [
+        "attach_provenance"
+      ],
+      "description": "Return up to max_results deterministic top-K selected clips with provenance."
+    }
+  ]
+}

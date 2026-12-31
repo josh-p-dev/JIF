@@ -1,0 +1,37 @@
+{
+  "schema_version": "smartscript.v2.1",
+  "id": "jif/plan",
+  "uri": "depot://jif/plan",
+  "name": "JIF Search Plan",
+  "description": "Normalizes a JIF turn, expands multi-angle reaction queries, and emits visual rubric items for candidate scoring.",
+  "effects": [
+    "pure"
+  ],
+  "steps": [
+    {
+      "id": "normalize_turn",
+      "op": "structurize",
+      "effect": "pure",
+      "description": "Validate and normalize JifTurn text, pins, must/prefer/avoid constraints, and privacy settings."
+    },
+    {
+      "id": "expand_queries",
+      "op": "map",
+      "effect": "pure",
+      "depends_on": [
+        "normalize_turn"
+      ],
+      "description": "Generate multi-angle SearchQuery candidates (literal, emotion_cue, visual_action, avoid_contrast)."
+    },
+    {
+      "id": "build_rubrics",
+      "op": "structurize",
+      "effect": "pure",
+      "depends_on": [
+        "normalize_turn",
+        "expand_queries"
+      ],
+      "description": "Produce VisualRubric questions (expression, timing_or_loop, text_overlay) for downstream visual evaluation."
+    }
+  ]
+}
