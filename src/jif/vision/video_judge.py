@@ -48,10 +48,10 @@ def default_openrouter_video_backend() -> VideoBackendDescriptor:
     backend = VideoBackendDescriptor(
         kind="http",
         name="openrouter-gemini-video",
-        model="google/gemini-2.5-flash:floor",
+        model=os.environ.get("JIF_VIDEO_JUDGE_MODEL", "google/gemini-3.8-flash"),
         endpoint="https://openrouter.ai/api/v1/chat/completions",
         api_key_env="OPENROUTER_API_KEY",
-        price_floor=True,
+        price_floor=False,
     )
     assert_video_capable_backend(backend)
     return backend
@@ -177,14 +177,25 @@ def judge_clip_temporal(
         )
 
     prompt = _build_temporal_prompt(clip, query, rubrics)
-    result = evaluate_video_judge(
-        resolved_backend,
-        media_ref or clip.url_or_path,
-        prompt,
-        offline=offline,
-        transport=transport,
-        runner=runner,
-    )
+    try:
+        result = evaluate_video_judge(
+            resolved_backend,
+            media_ref or clip.url_or_path,
+            prompt,
+            offline=offline,
+            transport=transport,
+            runner=runner,
+        )
+    except RuntimeError as exc:
+        return TemporalJudgment(
+            clip_id=clip.clip_id,
+            score=0.5,
+            verdict="error_fallback",
+            mode="error_fallback",
+            backend_name=resolved_backend.name,
+            model=resolved_backend.model,
+            reason=str(exc),
+        )
     if result.status != "ok":
         return TemporalJudgment(
             clip_id=clip.clip_id,
