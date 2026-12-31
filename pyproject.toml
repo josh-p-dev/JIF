@@ -13,11 +13,14 @@ authors = [
     { name = "Josh Peterson" },
 ]
 dependencies = [
-    "smartscript-depot>=0.2.0",
+    "smartscript-depot>=0.4.1",
     "pillow>=10.0.0",
     "httpx>=0.27.0",
     "jsonschema>=4.21.0",
 ]
+
+[project.scripts]
+jif = "jif.cli:main"
 
 [project.optional-dependencies]
 dev = [

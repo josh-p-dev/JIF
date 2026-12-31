@@ -15,8 +15,11 @@ htmlcov/
 .env
 .env.*
 .ops/
+.ops/captures/
 *.cul-capture.png
 *.cul-capture.mp4
+*.ghost-hands-capture.png
+*.ghost-hands-capture.mp4
 *.sqlite
 *.db
 .DS_Store
