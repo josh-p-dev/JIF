@@ -1,0 +1,338 @@
+[
+  {
+    "query_id": "q01",
+    "query": "polite corporate smile hiding pure dread",
+    "expected_facets": {
+      "expression": "forced smile with tense eyes",
+      "energy": "low",
+      "pacing": "slow freeze",
+      "visual_cues": ["smile", "wide eyes", "static hold", "sweat"]
+    },
+    "persona_hint": "corporate-sarcastic",
+    "temporal_arc": true,
+    "relevant_tags": ["forced-smile", "dread", "corporate", "tense"],
+    "distractor_tags": ["celebration", "laughing", "excited"]
+  },
+  {
+    "query_id": "q02",
+    "query": "watching production deploy on Friday afternoon",
+    "expected_facets": {
+      "expression": "nervous anticipation",
+      "energy": "medium",
+      "pacing": "trembling steady",
+      "visual_cues": ["watching", "peeking", "nervous", "sweat"]
+    },
+    "persona_hint": "devops-humor",
+    "temporal_arc": true,
+    "relevant_tags": ["nervous", "deploy", "suspense", "panic"],
+    "distractor_tags": ["calm", "victory", "sleeping"]
+  },
+  {
+    "query_id": "q03",
+    "query": "pretending to understand a complex explanation then slowly blinking",
+    "expected_facets": {
+      "expression": "blank confusion with delayed blink",
+      "energy": "low",
+      "pacing": "still then slow blink",
+      "visual_cues": ["blink", "blank stare", "head tilt"]
+    },
+    "persona_hint": "deadpan",
+    "temporal_arc": true,
+    "relevant_tags": ["blink", "confused", "deadpan", "lost"],
+    "distractor_tags": ["nod", "eureka", "excited"]
+  },
+  {
+    "query_id": "q04",
+    "query": "quiet smug satisfaction when your warning came true",
+    "expected_facets": {
+      "expression": "subtle smirk and raised brow",
+      "energy": "low",
+      "pacing": "slow lean back",
+      "visual_cues": ["smirk", "sip", "eyebrow", "nod"]
+    },
+    "persona_hint": "vindicated-dry",
+    "temporal_arc": true,
+    "relevant_tags": ["smug", "vindicated", "smirk", "told-you-so"],
+    "distractor_tags": ["shocked", "apologetic", "angry"]
+  },
+  {
+    "query_id": "q05",
+    "query": "reluctant slow nod after losing an argument",
+    "expected_facets": {
+      "expression": "resigned acceptance",
+      "energy": "low",
+      "pacing": "slow downward nod",
+      "visual_cues": ["slow nod", "eyes closed", "sigh"]
+    },
+    "persona_hint": "humble-grumpy",
+    "temporal_arc": true,
+    "relevant_tags": ["slow-nod", "resigned", "fair-enough", "conceding"],
+    "distractor_tags": ["arguing", "cheering", "laughing"]
+  },
+  {
+    "query_id": "q06",
+    "query": "brain buffering mid-sentence",
+    "expected_facets": {
+      "expression": "frozen blank loading state",
+      "energy": "low",
+      "pacing": "hard pause then twitch",
+      "visual_cues": ["loading", "stare", "frozen", "blink"]
+    },
+    "persona_hint": "overworked-dev",
+    "temporal_arc": true,
+    "relevant_tags": ["buffering", "loading", "frozen", "brain-lag"],
+    "distractor_tags": ["fast-talking", "running", "dancing"]
+  },
+  {
+    "query_id": "q07",
+    "query": "trying not to laugh during a serious meeting",
+    "expected_facets": {
+      "expression": "suppressed laughter with puffed cheeks",
+      "energy": "medium",
+      "pacing": "jittery restraint",
+      "visual_cues": ["smirk", "looking away", "lip bite", "shake"]
+    },
+    "persona_hint": "chaotic-office",
+    "temporal_arc": true,
+    "relevant_tags": ["holding-laugh", "meeting", "smirk", "awkward"],
+    "distractor_tags": ["crying", "sleeping", "serious"]
+  },
+  {
+    "query_id": "q08",
+    "query": "finding the missing semicolon after three hours of debugging",
+    "expected_facets": {
+      "expression": "exhausted disbelief mixed with relief",
+      "energy": "medium",
+      "pacing": "slump then exhale",
+      "visual_cues": ["facepalm", "sigh", "stare", "relieved"]
+    },
+    "persona_hint": "debugger",
+    "temporal_arc": true,
+    "relevant_tags": ["relief", "debugging", "facepalm", "exhausted"],
+    "distractor_tags": ["angry-rant", "party", "confusion"]
+  },
+  {
+    "query_id": "q09",
+    "query": "slow zoom realization that you sent the message to the wrong chat",
+    "expected_facets": {
+      "expression": "dawning horror",
+      "energy": "high",
+      "pacing": "escalating zoom",
+      "visual_cues": ["zoom", "wide eyes", "gasp", "freeze"]
+    },
+    "persona_hint": "social-panic",
+    "temporal_arc": true,
+    "relevant_tags": ["panic", "zoom", "mistake", "horror"],
+    "distractor_tags": ["smug", "relaxed", "sleepy"]
+  },
+  {
+    "query_id": "q10",
+    "query": "victory dance when the flaky test finally passes in CI",
+    "expected_facets": {
+      "expression": "ecstatic relief and celebration",
+      "energy": "high",
+      "pacing": "bouncy burst",
+      "visual_cues": ["arms up", "jump", "flash", "grin"]
+    },
+    "persona_hint": "builder-hype",
+    "temporal_arc": false,
+    "relevant_tags": ["celebration", "victory", "relief", "hype"],
+    "distractor_tags": ["dread", "sigh", "bored"]
+  },
+  {
+    "query_id": "q11",
+    "query": "polite applause when the meeting ends five minutes early",
+    "expected_facets": {
+      "expression": "sincere understated gratitude",
+      "energy": "medium",
+      "pacing": "steady clap",
+      "visual_cues": ["clap", "nod", "smile"]
+    },
+    "persona_hint": "corporate-wholesome",
+    "temporal_arc": false,
+    "relevant_tags": ["applause", "grateful", "polite", "win"],
+    "distractor_tags": ["sarcastic-glare", "panic", "crying"]
+  },
+  {
+    "query_id": "q12",
+    "query": "soul leaving body on the fourth consecutive standup",
+    "expected_facets": {
+      "expression": "drained thousand-yard stare",
+      "energy": "low",
+      "pacing": "slow fade out",
+      "visual_cues": ["blank", "slump", "fade", "tired"]
+    },
+    "persona_hint": "exhausted-async",
+    "temporal_arc": true,
+    "relevant_tags": ["exhausted", "drained", "bored", "soul-leaving"],
+    "distractor_tags": ["excited", "cheering", "energetic"]
+  },
+  {
+    "query_id": "q13",
+    "query": "skeptical side-eye at an obviously impossible deadline",
+    "expected_facets": {
+      "expression": "unimpressed sideways glance",
+      "energy": "low",
+      "pacing": "sharp glance and hold",
+      "visual_cues": ["side-eye", "squint", "still"]
+    },
+    "persona_hint": "veteran-eng",
+    "temporal_arc": false,
+    "relevant_tags": ["side-eye", "skeptical", "doubt", "unimpressed"],
+    "distractor_tags": ["agreeing", "ecstatic", "confused"]
+  },
+  {
+    "query_id": "q14",
+    "query": "quietly backing out of a heated group chat",
+    "expected_facets": {
+      "expression": "diplomatic retreat",
+      "energy": "low",
+      "pacing": "slow reverse exit",
+      "visual_cues": ["fade", "slide back", "awkward smile"]
+    },
+    "persona_hint": "drama-avoider",
+    "temporal_arc": true,
+    "relevant_tags": ["retreat", "awkward", "leaving", "nope"],
+    "distractor_tags": ["fighting", "cheering", "celebration"]
+  },
+  {
+    "query_id": "q15",
+    "query": "sudden double-take after reading a wild PR diff",
+    "expected_facets": {
+      "expression": "shocked disbelief",
+      "energy": "high",
+      "pacing": "quick turn back",
+      "visual_cues": ["double-take", "wide eyes", "lean in"]
+    },
+    "persona_hint": "code-reviewer",
+    "temporal_arc": true,
+    "relevant_tags": ["double-take", "shocked", "disbelief", "wtf"],
+    "distractor_tags": ["bored", "sleepy", "smug"]
+  },
+  {
+    "query_id": "q16",
+    "query": "gamer locking in after losing the first round",
+    "expected_facets": {
+      "expression": "intense sudden focus",
+      "energy": "high",
+      "pacing": "lean forward snap",
+      "visual_cues": ["lean in", "squint", "zoom", "pulse"]
+    },
+    "persona_hint": "competitive-gamer",
+    "temporal_arc": true,
+    "relevant_tags": ["focus", "locked-in", "determined", "gaming"],
+    "distractor_tags": ["giving-up", "laughing", "sleepy"]
+  },
+  {
+    "query_id": "q17",
+    "query": "instant regret right after clicking reply all",
+    "expected_facets": {
+      "expression": "frozen horrified wince",
+      "energy": "high",
+      "pacing": "snap then freeze",
+      "visual_cues": ["wince", "hands on head", "flash"]
+    },
+    "persona_hint": "office-chaos",
+    "temporal_arc": true,
+    "relevant_tags": ["regret", "mistake", "panic", "wince"],
+    "distractor_tags": ["proud", "calm", "smug"]
+  },
+  {
+    "query_id": "q18",
+    "query": "chef kiss when the refactor deletes 500 lines",
+    "expected_facets": {
+      "expression": "delighted perfection",
+      "energy": "medium",
+      "pacing": "smooth flourish",
+      "visual_cues": ["kiss", "sparkle", "smile", "nod"]
+    },
+    "persona_hint": "minimalist-dev",
+    "temporal_arc": false,
+    "relevant_tags": ["perfection", "satisfied", "refactor", "clean"],
+    "distractor_tags": ["panic", "confused", "angry"]
+  },
+  {
+    "query_id": "q19",
+    "query": "awkward wave back to someone waving behind you",
+    "expected_facets": {
+      "expression": "embarrassed recovery",
+      "energy": "medium",
+      "pacing": "abort mid-motion",
+      "visual_cues": ["wave", "freeze", "look away", "blush"]
+    },
+    "persona_hint": "relatable-social",
+    "temporal_arc": true,
+    "relevant_tags": ["awkward", "embarrassed", "social", "recovery"],
+    "distractor_tags": ["confident", "smug", "angry"]
+  },
+  {
+    "query_id": "q20",
+    "query": "waiting for the microwave at 2am with empty thoughts",
+    "expected_facets": {
+      "expression": "hypnotized exhaustion",
+      "energy": "low",
+      "pacing": "slow rhythmic loop",
+      "visual_cues": ["loop", "dim", "stare", "blink"]
+    },
+    "persona_hint": "night-owl",
+    "temporal_arc": false,
+    "relevant_tags": ["tired", "blank", "late-night", "waiting"],
+    "distractor_tags": ["hype", "celebration", "shocked"]
+  },
+  {
+    "query_id": "q21",
+    "query": "proud parent nod after a junior engineer ships their first PR",
+    "expected_facets": {
+      "expression": "warm encouraging pride",
+      "energy": "low",
+      "pacing": "gentle slow nod",
+      "visual_cues": ["nod", "warm smile", "thumbs up"]
+    },
+    "persona_hint": "mentor-wholesome",
+    "temporal_arc": false,
+    "relevant_tags": ["proud", "wholesome", "nod", "encouraging"],
+    "distractor_tags": ["sarcastic", "panic", "bored"]
+  },
+  {
+    "query_id": "q22",
+    "query": "internal screaming while keeping customer-service voice",
+    "expected_facets": {
+      "expression": "bright smile over boiling frustration",
+      "energy": "high",
+      "pacing": "vibrating static hold",
+      "visual_cues": ["smile", "flash", "twitch", "red tint"]
+    },
+    "persona_hint": "support-sarcastic",
+    "temporal_arc": true,
+    "relevant_tags": ["frustrated", "forced-smile", "screaming", "stress"],
+    "distractor_tags": ["relaxed", "sleepy", "genuine-joy"]
+  },
+  {
+    "query_id": "q23",
+    "query": "mind blown realization connecting two completely unrelated bugs",
+    "expected_facets": {
+      "expression": "sudden epiphany",
+      "energy": "high",
+      "pacing": "pause then burst",
+      "visual_cues": ["expand", "flash", "wide eyes", "rings"]
+    },
+    "persona_hint": "systems-thinker",
+    "temporal_arc": true,
+    "relevant_tags": ["eureka", "mind-blown", "realization", "shocked"],
+    "distractor_tags": ["bored", "resigned", "sleepy"]
+  },
+  {
+    "query_id": "q24",
+    "query": "deep exhale when you realize the backup actually worked",
+    "expected_facets": {
+      "expression": "melting tension and gratitude",
+      "energy": "low",
+      "pacing": "tight hold then release",
+      "visual_cues": ["exhale", "shoulders drop", "soft fade"]
+    },
+    "persona_hint": "ops-survivor",
+    "temporal_arc": true,
+    "relevant_tags": ["relief", "exhale", "saved", "grateful"],
+    "distractor_tags": ["panic", "smug", "angry"]
+  }
+]
