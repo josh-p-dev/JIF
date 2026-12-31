@@ -476,6 +476,12 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Run strictly offline with zero network calls.",
     )
     parser.add_argument(
+        "--live",
+        action="store_true",
+        default=False,
+        help="Force live hosted Jev + video-judge calls (offline=False) even with --synthetic.",
+    )
+    parser.add_argument(
         "--limit-queries",
         type=int,
         default=None,
@@ -500,7 +506,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     """CLI entrypoint for the First Proof benchmark harness."""
     args = _build_parser().parse_args(argv)
     use_synthetic = args.synthetic or not args.wikimedia_live
-    use_offline = args.offline or not args.wikimedia_live
+    use_offline = False if args.live else (args.offline or not args.wikimedia_live)
 
     report = run_benchmark(
         corpus_dir=args.corpus_dir,
