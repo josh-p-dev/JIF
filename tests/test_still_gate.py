@@ -13,6 +13,7 @@ from jif.contracts import VisualRubric
 from jif.stores.base import ReactionClip, StorePermissionError, StorePermissions
 from jif.vision.still_gate import (
     StillGateScore,
+    _normalize_image_for_jev,
     assert_clip_ai_allowed,
     rubrics_to_still_questions,
     score_clip_still_gate,
@@ -187,4 +188,39 @@ def test_intelligence_unavailable_falls_back_gracefully(monkeypatch: pytest.Monk
         transport=transport,
     )
     assert result.mode == "metadata_only_fallback"
+    assert 0.0 <= result.score <= 1.0
+
+
+def test_normalize_image_for_jev_wide_contact_strip() -> None:
+    wide_png = _make_png_bytes(width=1400, height=280)
+    norm_bytes, norm_mime = _normalize_image_for_jev(wide_png, "image/png")
+
+    assert norm_mime == "image/jpeg"
+    with Image.open(io.BytesIO(norm_bytes)) as img:
+        w, h = img.size
+        assert max(w, h) <= 480
+        assert min(w, h) >= 280
+        assert img.format == "JPEG"
+
+
+def test_runtime_error_degrades_to_metadata_only_fallback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("JEV_API_KEY", "test-key-not-real")
+
+    def failing_transport(
+        url: str, payload: dict[str, Any], headers: dict[str, str], timeout: float
+    ) -> dict[str, Any]:
+        raise RuntimeError("HTTP 400: max_tokens_exceeded")
+
+    result = score_clip_still_gate(
+        _local_clip(),
+        _sample_rubrics(),
+        image_bytes=_make_png_bytes(width=1400, height=280),
+        query_text="happy clap",
+        transport=failing_transport,
+    )
+    assert result.mode == "metadata_only_fallback"
+    assert result.jev_call_id is None
+    assert "max_tokens_exceeded" in (result.reason or "")
     assert 0.0 <= result.score <= 1.0
